@@ -1,0 +1,107 @@
+# AIML Practical Assignment No. 10
+# Title: PCA and K-Means Clustering on Wine Dataset
+
+# Step 1: Import libraries
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.datasets import load_wine
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+from sklearn.metrics import adjusted_rand_score
+
+# Step 2: Load Wine dataset
+wine = load_wine()
+
+X = wine.data
+y = wine.target
+
+print("Wine Dataset Loaded Successfully")
+print("Original Dataset Shape:", X.shape)
+
+# Step 3: Standardize the features
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+print("\nFeatures Standardized Successfully")
+
+# Step 4: Apply PCA to reduce dimensions to 2
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X_scaled)
+
+print("\nPCA Applied Successfully")
+print("Reduced Dataset Shape:", X_pca.shape)
+
+# Display explained variance ratio
+print("\nExplained Variance Ratio:")
+print(pca.explained_variance_ratio_)
+
+print("Total Explained Variance:",
+      sum(pca.explained_variance_ratio_) * 100, "%")
+
+# Step 5: Apply K-Means clustering
+kmeans = KMeans(
+    n_clusters=3,
+    random_state=42,
+    n_init=10
+)
+
+clusters = kmeans.fit_predict(X_pca)
+
+print("\nK-Means Clustering Completed Successfully")
+
+# Step 6: Calculate Silhouette Score
+score = silhouette_score(X_pca, clusters)
+
+print("\nSilhouette Score:", score)
+
+# Compare clusters with actual labels
+ari = adjusted_rand_score(y, clusters)
+
+print("Adjusted Rand Index:", ari)
+
+# Step 7: Visualize PCA clusters
+plt.figure(figsize=(8, 6))
+
+plt.scatter(
+    X_pca[:, 0],
+    X_pca[:, 1],
+    c=clusters,
+    cmap='viridis',
+    s=50
+)
+
+plt.xlabel("Principal Component 1")
+plt.ylabel("Principal Component 2")
+plt.title("K-Means Clustering after PCA")
+plt.colorbar(label="Cluster")
+plt.show()
+
+# Step 8: Visualize actual Wine classes
+plt.figure(figsize=(8, 6))
+
+plt.scatter(
+    X_pca[:, 0],
+    X_pca[:, 1],
+    c=y,
+    cmap='viridis',
+    s=50
+)
+
+plt.xlabel("Principal Component 1")
+plt.ylabel("Principal Component 2")
+plt.title("Actual Wine Classes after PCA")
+plt.colorbar(label="Actual Class")
+plt.show()
+
+# Step 9: Display final analysis
+print("\nFinal Analysis:")
+print("PCA reduced the Wine dataset from 13 features to 2 features.")
+print("K-Means grouped the data into 3 clusters.")
+print("Silhouette Score:", score)
+print("Explained Variance:",
+      sum(pca.explained_variance_ratio_) * 100, "%")
+
+print("\nExperiment Completed Successfully!")
